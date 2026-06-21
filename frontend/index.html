@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Whisperer | Elite AI Agent</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="[https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css](https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css)">
+    <script src="[https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js](https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js)"></script>
+    <style>
+        :root {
+            --bg-obsidian: #09090B;
+            --bg-panel: rgba(18, 18, 20, 0.6);
+            --bg-sidebar: #050505;
+            --ai-blue: #5B8CFF;
+            --ai-blue-glow: rgba(91, 140, 255, 0.15);
+            --gold-accent: #D4AF37;
+            --success-green: #00C896;
+            --border-light: rgba(255, 255, 255, 0.08);
+            --text-main: #FAFAFA;
+            --text-muted: #8A8A93;
+            --font-stack: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-stack); }
+        body { background-color: var(--bg-obsidian); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; background-image: radial-gradient(circle at top right, rgba(91, 140, 255, 0.05), transparent 40%), radial-gradient(circle at bottom left, rgba(212, 175, 55, 0.03), transparent 40%); }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+        /* SIDEBAR */
+        .sidebar { width: 260px; background-color: var(--bg-sidebar); border-right: 1px solid var(--border-light); display: flex; flex-direction: column; padding: 20px 15px; z-index: 10; }
+        .logo-area { display: flex; align-items: center; gap: 12px; margin-bottom: 30px; padding-left: 5px; }
+        .logo-glass { width: 36px; height: 36px; background: rgba(91, 140, 255, 0.1); border: 1px solid var(--border-light); border-radius: 10px; display: flex; justify-content: center; align-items: center; color: var(--ai-blue); box-shadow: 0 0 15px var(--ai-blue-glow); font-size: 18px; }
+        .logo-text h2 { font-size: 14px; font-weight: 600; letter-spacing: 0.5px; }
+        .logo-text p { font-size: 10px; color: var(--ai-blue); font-weight: 500; text-transform: uppercase; letter-spacing: 1px; }
+
+        .new-chat-btn { background: rgba(255,255,255,0.05); border: 1px solid var(--border-light); padding: 10px 15px; border-radius: 8px; color: var(--text-main); font-size: 13px; font-weight: 500; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; margin-bottom: 25px; }
+        .new-chat-btn:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); }
+
+        .nav-section { margin-bottom: 20px; }
+        .nav-label { font-size: 10px; color: var(--text-muted); font-weight: 600; letter-spacing: 1px; margin-bottom: 8px; padding-left: 10px; }
+        .nav-list { list-style: none; }
+        .nav-list li { padding: 8px 10px; margin-bottom: 2px; border-radius: 6px; cursor: pointer; color: var(--text-muted); font-size: 13px; display: flex; align-items: center; gap: 10px; transition: 0.2s; }
+        .nav-list li i { font-size: 12px; }
+        .nav-list li:hover { background: rgba(255,255,255,0.03); color: var(--text-main); }
+        .nav-list li.active { background: rgba(91, 140, 255, 0.1); color: var(--ai-blue); }
+
+        .premium-features { margin-top: auto; border-top: 1px solid var(--border-light); padding-top: 15px; }
+        .premium-features li { font-size: 12px; }
+        .premium-features li i { width: 15px; text-align: center; }
+
+        /* MAIN AREA */
+        .main-area { flex: 1; display: flex; flex-direction: column; position: relative; }
+        .top-banner { display: flex; justify-content: center; padding: 12px; border-bottom: 1px solid var(--border-light); background: rgba(9, 9, 11, 0.8); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 5; }
+        .ai-status { display: flex; align-items: center; gap: 15px; font-size: 11px; color: var(--text-muted); background: rgba(255,255,255,0.03); padding: 6px 15px; border-radius: 20px; border: 1px solid var(--border-light); }
+        .pulse-dot { width: 6px; height: 6px; background-color: var(--success-green); border-radius: 50%; box-shadow: 0 0 8px var(--success-green); animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+        .status-item { display: flex; align-items: center; gap: 5px; border-right: 1px solid rgba(255,255,255,0.1); padding-right: 15px; }
+        .status-item:last-child { border-right: none; padding-right: 0; }
+
+        .chat-history { flex: 1; overflow-y: auto; padding: 40px 15%; display: flex; flex-direction: column; gap: 30px; }
+        .message-row { display: flex; width: 100%; animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .user-row { justify-content: flex-end; }
+        .user-msg { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-light); backdrop-filter: blur(10px); padding: 15px 20px; border-radius: 16px; border-top-right-radius: 4px; max-width: 75%; font-size: 14px; line-height: 1.6; position: relative; }
+        
+        .ai-row { justify-content: flex-start; }
+        .ai-msg { background: transparent; max-width: 85%; font-size: 14px; line-height: 1.6; color: #E0E0E0; }
+        .ai-avatar { width: 28px; height: 28px; background: var(--ai-blue); border-radius: 6px; display: flex; justify-content: center; align-items: center; font-size: 12px; margin-right: 15px; float: left; margin-top: 2px; color: #000; box-shadow: 0 0 10px var(--ai-blue-glow); }
+
+        /* CODE BLOCKS */
+        .code-container { background: #0D0D0F; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; margin: 20px 0; overflow: hidden; clear: both; }
+        .code-header { background: #151518; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-muted); border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .code-header-left { display: flex; align-items: center; gap: 8px; }
+        .lang-badge { color: var(--ai-blue); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+        .code-actions button { background: none; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 11px; transition: 0.2s; margin-left: 15px; }
+        .code-actions button:hover { color: var(--text-main); }
+        .code-content { padding: 15px; font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace; font-size: 13px; color: #D4D4D4; overflow-x: auto; line-height: 1.5; }
+        .keyword { color: #569CD6; } .string { color: #CE9178; } .function { color: #DCDCAA; } .comment { color: #6A9955; }
+
+        /* INPUT AREA */
+        .input-container { padding: 0 15% 30px 15%; background: linear-gradient(to top, var(--bg-obsidian) 80%, transparent); }
+        .input-box { background: var(--bg-panel); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 12px 15px; display: flex; flex-direction: column; gap: 10px; transition: 0.3s; backdrop-filter: blur(20px); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .input-box:focus-within { border-color: rgba(91, 140, 255, 0.4); box-shadow: 0 0 20px var(--ai-blue-glow); }
+        .input-toolbar { display: flex; gap: 15px; color: var(--text-muted); font-size: 14px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .input-toolbar i { cursor: pointer; transition: 0.2s; }
+        .input-toolbar i:hover { color: var(--text-main); }
+        .textarea-wrapper { display: flex; align-items: flex-end; gap: 10px; }
+        textarea { flex: 1; background: transparent; border: none; color: var(--text-main); font-size: 15px; resize: none; outline: none; max-height: 200px; overflow-y: auto; padding: 5px 0; line-height: 1.5; }
+        textarea::placeholder { color: #555; }
+        .send-btn { background: var(--text-main); color: #000; border: none; width: 34px; height: 34px; border-radius: 8px; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: 0.2s; }
+        .send-btn:hover { background: var(--ai-blue); color: #fff; transform: translateY(-2px); }
+        .input-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 5px; }
+        .feature-toggles { display: flex; gap: 10px; }
+        .toggle-badge { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 12px; font-size: 10px; color: var(--text-muted); cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 5px; }
+        .toggle-badge:hover { background: rgba(255,255,255,0.1); }
+        .toggle-badge.active-reasoning { background: rgba(212, 175, 55, 0.1); color: var(--gold-accent); border-color: rgba(212, 175, 55, 0.3); }
+        .hint-text { font-size: 10px; color: #555; }
+        .delete-icon { font-size: 11px; opacity: 0; transition: 0.2s; color: #ff4444; }
+        .nav-list li:hover .delete-icon { opacity: 0.7; }
+        .delete-icon:hover { opacity: 1 !important; transform: scale(1.1); }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-area">
+            <div class="logo-glass"><i class="fa-solid fa-code"></i></div>
+            <div class="logo-text">
+                <h2>CODE WHISPERER</h2>
+                <p>AI Engine</p>
+            </div>
+        </div>
+
+        <button class="new-chat-btn" id="newChatBtn">
+            <span><i class="fa-solid fa-pen-to-square"></i> New Thread</span>
+            <span style="font-size: 10px; opacity: 0.5;">⌘ N</span>
+        </button>
+
+        <div class="nav-section">
+            <div class="nav-label">PINNED</div>
+            <ul class="nav-list">
+                <li class="active"><i class="fa-solid fa-thumbtack" style="font-size: 10px;"></i> RAG Backend Architecture</li>
+            </ul>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-label">TODAY</div>
+            <ul class="nav-list" id="todayHistory">
+                </ul>
+        </div>
+
+        <ul class="nav-list premium-features">
+            <li><i class="fa-solid fa-bolt" style="color: var(--ai-blue);"></i> Pro Agent</li>
+            <li><i class="fa-solid fa-bug" style="color: var(--text-muted);"></i> Debugger Mode</li>
+            <li><i class="fa-solid fa-chart-simple" style="color: var(--text-muted);"></i> Token Usage</li>
+        </ul>
+    </div>
+
+    <div class="main-area">
+        <div class="top-banner">
+            <div class="ai-status">
+                <div class="status-item"><div class="pulse-dot"></div> AI Online</div>
+                <div class="status-item"><i class="fa-solid fa-microchip"></i> Model: CW-5.5</div>
+                <div class="status-item"><i class="fa-solid fa-brain"></i> Context: 24K</div>
+            </div>
+        </div>
+
+        <div class="chat-history" id="chatHistory">
+            <div id="welcomeState" style="text-align: center; margin-top: 10vh; opacity: 0.6;">
+                <i class="fa-solid fa-terminal" style="font-size: 40px; margin-bottom: 20px; color: var(--ai-blue);"></i>
+                <h2 style="font-weight: 400; font-size: 20px;">What are we building today?</h2>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <div class="input-box">
+                <div class="input-toolbar">
+                    <input type="file" id="fileUpload" style="display: none;" onchange="handleFileUpload(event)">
+                    <i class="fa-solid fa-paperclip" onclick="document.getElementById('fileUpload').click();" title="Attach File"></i>
+                    <i class="fa-regular fa-image" onclick="alert('Image Vision API will connect here!')" title="Upload Image"></i>
+                    <i class="fa-solid fa-globe" onclick="alert('Web Search Agent will connect here!')" title="Web Search"></i>
+                    <i class="fa-solid fa-microphone" onclick="alert('Whisper AI Voice API will connect here!')" title="Voice Prompt"></i>
+                </div>
+                
+                <div class="textarea-wrapper">
+                    <textarea id="userInput" rows="1" placeholder="Message Code Whisperer..." oninput="autoResize(this)" onkeydown="handleEnter(event)"></textarea>
+                    <button class="send-btn" onclick="sendMessage()"><i class="fa-solid fa-arrow-up"></i></button>
+                </div>
+
+                <div class="input-footer">
+                    <div class="feature-toggles">
+                        <div class="toggle-badge"><i class="fa-brands fa-python"></i> Python</div>
+                        <div class="toggle-badge active-reasoning"><i class="fa-solid fa-bolt"></i> Reasoning</div>
+                    </div>
+                    <div class="hint-text">Enter to send • Shift + Enter for new line</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- GLOBAL STATE & MEMORY ---
+        let chatMemory = [];
+        let currentSessionId = Date.now().toString();
+        let allSessions = JSON.parse(localStorage.getItem('cw_sessions')) || {};
+
+        window.onload = () => {
+            renderSidebar();
+        };
+
+        // --- NEW CHAT LOGIC ---
+        function startNewChat() {
+            chatMemory = [];
+            currentSessionId = Date.now().toString();
+            
+            const chatHistoryDiv = document.getElementById('chatHistory');
+            chatHistoryDiv.innerHTML = `
+                <div id="welcomeState" style="text-align: center; margin-top: 10vh; opacity: 0.6; animation: fadeIn 0.5s ease-out;">
+                    <i class="fa-solid fa-terminal" style="font-size: 40px; margin-bottom: 20px; color: var(--ai-blue);"></i>
+                    <h2 style="font-weight: 400; font-size: 20px;">What are we building today?</h2>
+                </div>
+            `;
+            document.querySelectorAll('#todayHistory li').forEach(li => li.classList.remove('active'));
+        }
+
+        document.getElementById('newChatBtn').addEventListener('click', startNewChat);
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key.toLowerCase() === 'n') {
+                e.preventDefault();
+                startNewChat();
+            }
+        });
+
+        // --- LOCAL STORAGE LOGIC ---
+        function saveSessionToLocal(userText) {
+            let title = chatMemory[0].content.substring(0, 22) + "...";
+            allSessions[currentSessionId] = {
+                title: title,
+                memory: chatMemory,
+                timestamp: new Date().getTime()
+            };
+            localStorage.setItem('cw_sessions', JSON.stringify(allSessions));
+            renderSidebar();
+        }
+
+        // --- SIDEBAR RENDER, LOAD & DELETE LOGIC ---
+        function renderSidebar() {
+            const todayList = document.getElementById('todayHistory');
+            todayList.innerHTML = ''; 
+            
+            Object.keys(allSessions).reverse().forEach(sessionId => {
+                const session = allSessions[sessionId];
+                const isActive = sessionId === currentSessionId ? 'active' : '';
+                
+                // Naya layout with Click to Load & Delete Icon
+                todayList.insertAdjacentHTML('beforeend', `
+                    <li class="${isActive}" onclick="loadSession('${sessionId}')">
+                        <span style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                            <i class="fa-regular fa-message"></i> ${session.title}
+                        </span>
+                        <i class="fa-solid fa-trash delete-icon" onclick="deleteSession('${sessionId}', event)" title="Delete Chat"></i>
+                    </li>
+                `);
+            });
+        }
+
+        // Chat ko load karne ka function
+        function loadSession(sessionId) {
+            currentSessionId = sessionId;
+            chatMemory = allSessions[sessionId].memory || [];
+            
+            const chatHistoryDiv = document.getElementById('chatHistory');
+            chatHistoryDiv.innerHTML = ''; // Screen saaf karo
+            
+            const welcomeState = document.getElementById('welcomeState');
+            if(welcomeState) welcomeState.style.display = 'none';
+
+            // Purani history print karo
+            chatMemory.forEach(msg => {
+                if (msg.role === "user") {
+                    chatHistoryDiv.insertAdjacentHTML('beforeend', `<div class="message-row user-row"><div class="user-msg">${msg.content.replace(/\n/g, '<br>')}</div></div>`);
+                } else if (msg.role === "assistant") {
+                    let formattedAnswer = formatAIResponse(msg.content);
+                    chatHistoryDiv.insertAdjacentHTML('beforeend', `<div class="message-row ai-row"><div class="ai-avatar"><i class="fa-solid fa-code"></i></div><div class="ai-msg">${formattedAnswer}</div></div>`);
+                }
+            });
+
+            // Colors update karo
+            document.querySelectorAll('pre code').forEach((block) => hljs.highlightElement(block));
+            chatHistoryDiv.scrollTop = chatHistoryDiv.scrollHeight;
+            renderSidebar(); // Active tab update karne ke liye
+        }
+
+        // Chat delete karne ka function
+        function deleteSession(sessionId, event) {
+            event.stopPropagation(); // Delete dabane se chat load na ho jaye
+            
+            if (confirm("Are you sure you want to delete this chat?")) {
+                delete allSessions[sessionId];
+                localStorage.setItem('cw_sessions', JSON.stringify(allSessions));
+                
+                if (currentSessionId === sessionId) {
+                    startNewChat(); // Agar active chat delete ki toh new chat khol do
+                } else {
+                    renderSidebar();
+                }
+            }
+        }
+
+        // --- UI INTERACTION LOGIC ---
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = (textarea.scrollHeight) + 'px';
+        }
+
+        function handleEnter(event) {
+            if (event.key === 'Enter') {
+                if (event.shiftKey) return; 
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        document.querySelectorAll('.toggle-badge').forEach(badge => {
+            badge.addEventListener('click', function() {
+                this.classList.toggle('active-reasoning');
+                if(this.classList.contains('active-reasoning')){
+                    this.style.color = "var(--gold-accent)";
+                    this.style.borderColor = "rgba(212, 175, 55, 0.3)";
+                    this.style.background = "rgba(212, 175, 55, 0.1)";
+                } else {
+                    this.style.color = "var(--text-muted)";
+                    this.style.borderColor = "rgba(255,255,255,0.1)";
+                    this.style.background = "rgba(255,255,255,0.05)";
+                }
+            });
+        });
+
+        // --- MAIN API LOGIC ---
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            const chatHistoryDiv = document.getElementById('chatHistory');
+            const welcomeState = document.getElementById('welcomeState');
+            if(welcomeState) welcomeState.style.display = 'none';
+            
+            const userHtml = `<div class="message-row user-row"><div class="user-msg">${text.replace(/\n/g, '<br>')}</div></div>`;
+            chatHistoryDiv.insertAdjacentHTML('beforeend', userHtml);
+            
+            input.value = '';
+            input.style.height = 'auto';
+            chatHistoryDiv.scrollTop = chatHistoryDiv.scrollHeight;
+
+            const loadingId = 'loading-' + Date.now();
+            const loadingHtml = `<div class="message-row ai-row" id="${loadingId}"><div class="ai-avatar"><i class="fa-solid fa-bolt fa-fade"></i></div><div class="ai-msg" style="opacity: 0.5; margin-top: 5px;">Analyzing codebase...</div></div>`;
+            chatHistoryDiv.insertAdjacentHTML('beforeend', loadingHtml);
+            chatHistoryDiv.scrollTop = chatHistoryDiv.scrollHeight;
+
+            try {
+                // IMPORTANT: Ensure your FastAPI is running at this address!
+                const response = await fetch('http://127.0.0.1:8000/api/ask_code', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                    session_id: currentSessionId, // <-- Yeh humne DB ke liye naya add kiya hai
+                    question: text, 
+                    history: chatMemory 
+                    })
+                });
+                
+                const data = await response.json();
+                document.getElementById(loadingId).remove(); 
+                
+                if (data.status === 'success') {
+                    chatMemory.push({ role: "user", content: text });
+                    chatMemory.push({ role: "assistant", content: data.answer });
+                    saveSessionToLocal(text);
+
+                    let formattedAnswer = formatAIResponse(data.answer);
+                    const aiHtml = `<div class="message-row ai-row"><div class="ai-avatar"><i class="fa-solid fa-code"></i></div><div class="ai-msg">${formattedAnswer}</div></div>`;
+                    chatHistoryDiv.insertAdjacentHTML('beforeend', aiHtml);
+                    document.querySelectorAll('pre code').forEach((block) => {
+                        hljs.highlightElement(block);
+                    });
+                } else {
+                    chatHistoryDiv.insertAdjacentHTML('beforeend', `<div class="message-row ai-row"><div class="ai-msg" style="color:#ff4444;">Error: ${data.message}</div></div>`);
+                }
+            } catch (error) {
+                document.getElementById(loadingId).remove();
+                chatHistoryDiv.insertAdjacentHTML('beforeend', `<div class="message-row ai-row"><div class="ai-msg" style="color:#ff4444; border: 1px solid rgba(255,0,0,0.2); padding: 10px; border-radius: 8px;">Backend Connection Offline. Run 'uvicorn app.main:app --reload'</div></div>`);
+            }
+            
+            chatHistoryDiv.scrollTop = chatHistoryDiv.scrollHeight;
+        }
+
+        // --- FORMATTER & COPY ACTIONS ---
+        function formatAIResponse(text) {
+            const codeRegex = /```(\w*)\n([\s\S]*?)```/g;
+            
+            let formatted = text.replace(codeRegex, function(match, lang, code) {
+                let cleanCode = code.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+                return `
+                <div class="code-container">
+                    <div class="code-header">
+                        <div class="code-header-left">
+                            <i class="fa-brands fa-python" style="color: var(--ai-blue);"></i>
+                            <span class="lang-badge">${lang || 'plaintext'}</span>
+                        </div>
+                        <div class="code-actions" style="display: flex;">
+                            <button onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                        </div>
+                    </div>
+                    <pre style="margin: 0;"><code class="code-content language-${lang}">${cleanCode}</code></pre>
+                </div>`;
+            });
+
+            // Clean up bold tags and new lines
+            formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            formatted = formatted.replace(/\n/g, '<br>');
+            return formatted;
+        }
+
+        function copyCode(buttonElement) {
+            const codeBlock = buttonElement.closest('.code-container').querySelector('.code-content');
+            let rawCode = codeBlock.innerText; 
+            navigator.clipboard.writeText(rawCode).then(() => {
+                const originalHtml = buttonElement.innerHTML;
+                buttonElement.innerHTML = '<i class="fa-solid fa-check" style="color: var(--success-green);"></i> Copied';
+                buttonElement.style.color = 'var(--success-green)';
+                setTimeout(() => {
+                    buttonElement.innerHTML = originalHtml;
+                    buttonElement.style.color = '';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
