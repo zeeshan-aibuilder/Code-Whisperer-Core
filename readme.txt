@@ -1,106 +1,238 @@
 <div align="center">
 
-# 🌌 Code Whisperer
-### *Private AI Coding Assistant for Developers*
+<img src="https://readme-typing-svg.herokuapp.com?font=Orbitron&size=38&duration=3000&color=4DA6FF&center=true&vCenter=true&width=900&lines=Code+Whisperer;Private+AI+Coding+Assistant;RAG+Powered+Developer+AI;Built+For+Developers" />
+
+<br>
+
+<h1>🌌 CODE WHISPERER</h1>
+
+### Private AI Coding Assistant
 
 <p>
-  <strong>Fast • Private • Context-Aware • Vision-Enabled</strong>
+<strong>Fast • Private • Context Aware • Vision Enabled</strong>
 </p>
 
-![Status](https://img.shields.io/badge/Status-MVP%20Completed-success?style=for-the-badge)
-![Python](https://img.shields.io/badge/Python-3.x-blue?style=for-the-badge)
-![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge)
-![Llama3](https://img.shields.io/badge/Llama--3--Powered-purple?style=for-the-badge)
-![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
+<br>
+
+<img src="https://img.shields.io/badge/Status-MVP%20Completed-success?style=for-the-badge&logo=github" />
+<img src="https://img.shields.io/badge/Python-3.12-blue?style=for-the-badge&logo=python" />
+<img src="https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi" />
+<img src="https://img.shields.io/badge/Llama3-Powered-purple?style=for-the-badge" />
+<img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" />
+
+<br><br>
+
+> Architected for Developers.
+> Built for Privacy.
+> Designed for Productivity.
 
 </div>
 
 ---
 
-# 📖 Overview
+# ⚡ Why Code Whisperer?
 
-**Code Whisperer** is a locally hosted, privacy-first AI coding assistant built to provide a personalized alternative to commercial tools like **GitHub Copilot** and **Cursor AI**.
+Commercial AI tools are powerful.
 
-Powered by **Llama-3**, **FastAPI**, and **ChromaDB**, it leverages a custom **Retrieval-Augmented Generation (RAG)** architecture to understand your codebase, browse the web, and analyze UI screenshots to deliver highly accurate, structured, and context-aware responses.
+But they are expensive, limited, and disconnected from your actual codebase.
 
----
+Code Whisperer was engineered to solve that problem.
 
-# ✨ Core Features
+It runs locally.
 
-## 👁️ Vision Agent (Image-to-Code)
-Upload any UI screenshot or design mock-up, and the integrated `Llama-3.2-90B-Vision` model will instantly generate pixel-perfect, production-ready HTML and CSS.
+It understands your project.
 
-## 🌐 Deep Web Search
-Seamlessly integrated with DuckDuckGo. When toggled, the AI breaks its knowledge cutoff to fetch the latest documentation, frameworks, and real-time coding solutions directly from the internet.
+It remembers your architecture.
 
-## 🎙️ Hands-Free Voice Prompting
-Native Web Speech API integration allows for frictionless, hands-free coding commands. Just speak, and the assistant types and executes.
-
-## 📂 Code Analysis Pipeline
-Directly attach `.py`, `.js`, `.html`, or `.css` files. The engine reads the context dynamically without choking the system memory, allowing for instant debugging.
-
-## 🧠 Intelligent RAG Engine
-Custom pipeline that embeds and retrieves relevant local code snippets to provide highly contextual answers based on your existing architecture.
-
-## 💾 Persistent Memory & Edit States
-Session management powered by **SQLite** and **SQLAlchemy**. Features Gemini-style message editing, chat history persistence, and a collapsible sidebar for maximum workspace focus.
-
-## 🎨 Premium Developer Interface
-Modern glassmorphism-inspired UI with an Obsidian Black theme, AI Blue accents, and dynamic UI elements like message holding states and syntax highlighting.
+It works the way developers actually work.
 
 ---
 
-# 🛠️ Technology Stack
-
-* **Backend:** Python, FastAPI, SQLAlchemy, SQLite
-* **AI & Machine Learning:** LangChain, Groq API (Llama-3 8B & Llama-3.2 90B Vision), ChromaDB, HuggingFace Embeddings
-* **Tools:** DuckDuckGo Search API
-* **Frontend:** HTML5, CSS3, JavaScript, Web Speech API
-
----
-
-# 🏗 Architecture
+# 🖥️ System Overview
 
 ```text
-                ┌────────────────────┐
-                │     User Prompt    │
-                │ (Text/Voice/Image) │
-                └─────────┬──────────┘
-                          │
-                          ▼
-                ┌────────────────────┐
-                │      FastAPI       │
-                └─────────┬──────────┘
-                          │
-         ┌────────────────┼────────────────┐
-         ▼                ▼                ▼
-┌────────────────┐ ┌──────────────┐ ┌──────────────┐
-│  RAG Pipeline  │ │ Vision Agent │ │ Web Search   │
-│   (ChromaDB)   │ │ (Llama-90B)  │ │(DuckDuckGo)  │
-└─────────┬──────┘ └──────┬───────┘ └──────┬───────┘
-          │               │                │
-          └───────────────┼────────────────┘
-                          ▼
-                ┌────────────────────┐
-                │ Context Aggregator │
-                └─────────┬──────────┘
-                          ▼
-                ┌────────────────────┐
-                │ Llama-3 Generation │
-                └─────────┬──────────┘
-                          ▼
-                ┌────────────────────┐
-                │ Dark Luxury UI     │
-                └────────────────────┘
+┌─────────────────────────────────────────────┐
+│              USER INPUT                     │
+│         Text • Voice • Images              │
+└─────────────────┬───────────────────────────┘
+                  │
+                  ▼
+        ┌─────────────────────┐
+        │      FastAPI        │
+        └─────────┬───────────┘
+                  │
+      ┌───────────┼────────────┐
+      ▼           ▼            ▼
+┌──────────┐ ┌──────────┐ ┌──────────┐
+│ RAG AI   │ │ Vision   │ │ Search   │
+│ ChromaDB │ │ Agent    │ │ Engine   │
+└────┬─────┘ └────┬─────┘ └────┬─────┘
+     │            │            │
+     └────────────┼────────────┘
+                  ▼
+      ┌─────────────────────┐
+      │ Context Aggregator  │
+      └─────────┬───────────┘
+                ▼
+      ┌─────────────────────┐
+      │   Llama Generation  │
+      └─────────┬───────────┘
+                ▼
+      ┌─────────────────────┐
+      │  Luxury Developer   │
+      │        UI           │
+      └─────────────────────┘
+```
 
+---
 
+# ✨ Features
 
-🚀 Next Up (V2 Roadmap)
-[ ] Dynamic RAG Auto-Save: Automatically embed newly generated functions back into the ChromaDB memory.
+## 👁️ Vision Agent
 
-[ ] Multi-Agent Orchestration: Specialized backend and frontend agents collaborating on complex tasks.
+Upload any screenshot.
 
-🌌 Code Whisperer
-Architected for developers. Built for privacy. Designed for productivity.
+The integrated Llama Vision model analyzes UI designs and produces production ready HTML and CSS.
 
-Designed & Engineered by Muhammad Zeeshan
+---
+
+## 🧠 Intelligent RAG
+
+Custom ChromaDB memory allows the assistant to understand your own codebase.
+
+No hallucinations.
+
+No missing context.
+
+---
+
+## 🌐 Real Time Search
+
+Integrated web search allows the assistant to fetch documentation, frameworks, APIs and latest coding solutions.
+
+---
+
+## 🎙 Voice Commands
+
+Hands free coding experience.
+
+Speak naturally.
+
+The assistant listens, processes and executes.
+
+---
+
+## 📂 File Understanding
+
+Supports:
+
+✅ Python
+
+✅ JavaScript
+
+✅ HTML
+
+✅ CSS
+
+✅ Text files
+
+The engine analyzes files without overwhelming memory.
+
+---
+
+## 💾 Persistent Memory
+
+SQLite powered conversation history.
+
+Gemini style message editing.
+
+Saved sessions.
+
+Workspace persistence.
+
+---
+
+## 🎨 Dark Luxury Interface
+
+✔ Glassmorphism UI
+
+✔ Obsidian black theme
+
+✔ AI blue accents
+
+✔ Syntax highlighting
+
+✔ Dynamic states
+
+✔ Developer focused experience
+
+---
+
+# 🛠 Technology Stack
+
+| Category        | Technologies                |
+| --------------- | --------------------------- |
+| Backend         | FastAPI, SQLAlchemy, SQLite |
+| AI              | Llama 3, Llama Vision       |
+| Vector Database | ChromaDB                    |
+| Embeddings      | HuggingFace                 |
+| Framework       | LangChain                   |
+| Search          | DuckDuckGo                  |
+| Frontend        | HTML, CSS, JavaScript       |
+| Voice           | Web Speech API              |
+
+---
+
+# 🚀 Roadmap
+
+### Version 2
+
+☐ Dynamic RAG Memory
+
+☐ Auto embedding generated code
+
+☐ Multi Agent System
+
+☐ Voice Assistant
+
+☐ Local Vision Agent
+
+☐ Autonomous Coding Workflows
+
+---
+
+# 📊 Project Goals
+
+```text
+Performance      ████████████ 100%
+Privacy          ████████████ 100%
+Developer UX     ████████████ 100%
+Extensibility    ██████████░░ 85%
+Automation       ████████░░░░ 70%
+```
+
+---
+
+# 🌌 Philosophy
+
+> The future of AI development is not renting intelligence.
+
+> The future is building intelligence that understands your own workflow.
+
+---
+
+<div align="center">
+
+# CODE WHISPERER
+
+### Your Codebase. Your Intelligence. Your Control.
+
+<br>
+
+⭐ Star the repository if you find it useful.
+
+Built and Engineered by
+
+## Muhammad Zeeshan
+
+</div>
