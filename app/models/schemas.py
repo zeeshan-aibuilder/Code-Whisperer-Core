@@ -12,4 +12,11 @@ class Message(BaseModel):
 class ChatRequest(BaseModel):
     question: str
     session_id: str
-    history: List[Message] = []  # Memory list
+    history: List[Message] = []
+    web_search: bool = False
+
+# Yeh request frontend se Base64 image pakregi
+class VisionRequest(BaseModel):
+    session_id: str
+    image_base64: str
+    prompt: str = "Create a pixel-perfect HTML/CSS code for this UI design."

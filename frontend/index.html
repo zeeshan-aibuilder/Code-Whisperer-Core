@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Code Whisperer | Elite AI Agent</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="[https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css](https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css)">
-    <script src="[https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js](https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js)"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <style>
         :root {
             --bg-obsidian: #09090B;
@@ -29,8 +29,12 @@
         ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
 
-        /* SIDEBAR */
-        .sidebar { width: 260px; background-color: var(--bg-sidebar); border-right: 1px solid var(--border-light); display: flex; flex-direction: column; padding: 20px 15px; z-index: 10; }
+        /* SIDEBAR TOGGLE LOGIC */
+        .sidebar { transition: width 0.3s ease, min-width 0.3s ease, padding 0.3s ease; overflow: hidden; width: 260px; min-width: 260px; background-color: var(--bg-sidebar); border-right: 1px solid var(--border-light); display: flex; flex-direction: column; padding: 20px 15px; z-index: 10; }
+        .sidebar.hidden { width: 0; min-width: 0; padding: 0; border: none; }
+        .menu-btn { cursor: pointer; color: var(--text-muted); font-size: 16px; margin-right: 15px; transition: 0.2s; }
+        .menu-btn:hover { color: var(--ai-blue); }
+
         .logo-area { display: flex; align-items: center; gap: 12px; margin-bottom: 30px; padding-left: 5px; }
         .logo-glass { width: 36px; height: 36px; background: rgba(91, 140, 255, 0.1); border: 1px solid var(--border-light); border-radius: 10px; display: flex; justify-content: center; align-items: center; color: var(--ai-blue); box-shadow: 0 0 15px var(--ai-blue-glow); font-size: 18px; }
         .logo-text h2 { font-size: 14px; font-weight: 600; letter-spacing: 0.5px; }
@@ -43,13 +47,11 @@
         .nav-label { font-size: 10px; color: var(--text-muted); font-weight: 600; letter-spacing: 1px; margin-bottom: 8px; padding-left: 10px; }
         .nav-list { list-style: none; }
         .nav-list li { padding: 8px 10px; margin-bottom: 2px; border-radius: 6px; cursor: pointer; color: var(--text-muted); font-size: 13px; display: flex; align-items: center; gap: 10px; transition: 0.2s; }
-        .nav-list li i { font-size: 12px; }
         .nav-list li:hover { background: rgba(255,255,255,0.03); color: var(--text-main); }
         .nav-list li.active { background: rgba(91, 140, 255, 0.1); color: var(--ai-blue); }
 
         .premium-features { margin-top: auto; border-top: 1px solid var(--border-light); padding-top: 15px; }
         .premium-features li { font-size: 12px; }
-        .premium-features li i { width: 15px; text-align: center; }
 
         /* MAIN AREA */
         .main-area { flex: 1; display: flex; flex-direction: column; position: relative; }
@@ -67,24 +69,35 @@
         .user-row { justify-content: flex-end; }
         .user-msg { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-light); backdrop-filter: blur(10px); padding: 15px 20px; border-radius: 16px; border-top-right-radius: 4px; max-width: 75%; font-size: 14px; line-height: 1.6; position: relative; }
         
+        /* EDIT ICON */
+        .edit-icon { font-size: 11px; opacity: 0; cursor: pointer; color: var(--text-muted); position: absolute; left: -25px; top: 50%; transform: translateY(-50%); transition: 0.2s; }
+        .user-msg:hover .edit-icon { opacity: 1; }
+        .edit-icon:hover { color: var(--ai-blue); }
+
         .ai-row { justify-content: flex-start; }
-        .ai-msg { background: transparent; max-width: 85%; font-size: 14px; line-height: 1.6; color: #E0E0E0; }
+        .ai-msg { background: transparent; max-width: 85%; width: 100%; font-size: 14px; line-height: 1.6; color: #E0E0E0; overflow: hidden; }
         .ai-avatar { width: 28px; height: 28px; background: var(--ai-blue); border-radius: 6px; display: flex; justify-content: center; align-items: center; font-size: 12px; margin-right: 15px; float: left; margin-top: 2px; color: #000; box-shadow: 0 0 10px var(--ai-blue-glow); }
 
         /* CODE BLOCKS */
-        .code-container { background: #0D0D0F; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; margin: 20px 0; overflow: hidden; clear: both; }
+        .code-container { background: #0D0D0F; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; margin: 20px 0; max-width: 100%; overflow-x: auto; clear: both; }
         .code-header { background: #151518; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-muted); border-bottom: 1px solid rgba(255,255,255,0.05); }
         .code-header-left { display: flex; align-items: center; gap: 8px; }
         .lang-badge { color: var(--ai-blue); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
         .code-actions button { background: none; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 11px; transition: 0.2s; margin-left: 15px; }
         .code-actions button:hover { color: var(--text-main); }
         .code-content { padding: 15px; font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace; font-size: 13px; color: #D4D4D4; overflow-x: auto; line-height: 1.5; }
-        .keyword { color: #569CD6; } .string { color: #CE9178; } .function { color: #DCDCAA; } .comment { color: #6A9955; }
 
         /* INPUT AREA */
         .input-container { padding: 0 15% 30px 15%; background: linear-gradient(to top, var(--bg-obsidian) 80%, transparent); }
         .input-box { background: var(--bg-panel); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 12px 15px; display: flex; flex-direction: column; gap: 10px; transition: 0.3s; backdrop-filter: blur(20px); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
         .input-box:focus-within { border-color: rgba(91, 140, 255, 0.4); box-shadow: 0 0 20px var(--ai-blue-glow); }
+        
+        /* IMAGE PREVIEW HOLDER */
+        .image-preview-container { display: none; position: relative; margin-bottom: 5px; width: max-content; }
+        .image-preview-container img { max-height: 60px; border-radius: 8px; border: 1px solid var(--border-light); }
+        .remove-image-btn { position: absolute; top: -8px; right: -8px; background: #ff4444; color: white; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 10px; transition: 0.2s; }
+        .remove-image-btn:hover { transform: scale(1.1); }
+
         .input-toolbar { display: flex; gap: 15px; color: var(--text-muted); font-size: 14px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.05); }
         .input-toolbar i { cursor: pointer; transition: 0.2s; }
         .input-toolbar i:hover { color: var(--text-main); }
@@ -106,7 +119,7 @@
 </head>
 <body>
 
-    <div class="sidebar">
+    <div class="sidebar" id="appSidebar">
         <div class="logo-area">
             <div class="logo-glass"><i class="fa-solid fa-code"></i></div>
             <div class="logo-text">
@@ -130,7 +143,7 @@
         <div class="nav-section">
             <div class="nav-label">TODAY</div>
             <ul class="nav-list" id="todayHistory">
-                </ul>
+            </ul>
         </div>
 
         <ul class="nav-list premium-features">
@@ -142,6 +155,9 @@
 
     <div class="main-area">
         <div class="top-banner">
+            <div style="position: absolute; left: 20px; top: 50%; transform: translateY(-50%);">
+                <i class="fa-solid fa-bars menu-btn" onclick="toggleSidebar()" title="Toggle Sidebar"></i>
+            </div>
             <div class="ai-status">
                 <div class="status-item"><div class="pulse-dot"></div> AI Online</div>
                 <div class="status-item"><i class="fa-solid fa-microchip"></i> Model: CW-5.5</div>
@@ -158,12 +174,20 @@
 
         <div class="input-container">
             <div class="input-box">
+                <div class="image-preview-container" id="imagePreviewContainer">
+                    <img id="imagePreview" src="" alt="Preview">
+                    <div class="remove-image-btn" onclick="removeImagePreview()"><i class="fa-solid fa-times"></i></div>
+                </div>
+
                 <div class="input-toolbar">
-                    <input type="file" id="fileUpload" style="display: none;" onchange="handleFileUpload(event)">
-                    <i class="fa-solid fa-paperclip" onclick="document.getElementById('fileUpload').click();" title="Attach File"></i>
-                    <i class="fa-regular fa-image" onclick="alert('Image Vision API will connect here!')" title="Upload Image"></i>
-                    <i class="fa-solid fa-globe" onclick="alert('Web Search Agent will connect here!')" title="Web Search"></i>
-                    <i class="fa-solid fa-microphone" onclick="alert('Whisper AI Voice API will connect here!')" title="Voice Prompt"></i>
+                   <input type="file" id="fileUpload" accept=".py,.js,.html,.css,.txt" style="display: none;" onchange="handleFileUpload(event)">
+                    <i class="fa-solid fa-paperclip" onclick="document.getElementById('fileUpload').click();" title="Attach Code File"></i>
+                    
+                    <input type="file" id="imageUpload" accept="image/*" style="display: none;" onchange="handleImageUpload(event)">
+                    <i class="fa-regular fa-image" onclick="document.getElementById('imageUpload').click();" title="Upload UI Image"></i>
+                    
+                    <i class="fa-solid fa-globe" id="globeIcon" onclick="toggleWebSearch()" title="Toggle Web Search" style="transition: 0.3s;"></i>
+                    <i class="fa-solid fa-microphone" onclick="startVoiceRecognition()" title="Voice Prompt"></i>
                 </div>
                 
                 <div class="textarea-wrapper">
@@ -183,83 +207,65 @@
     </div>
 
     <script>
-        // --- GLOBAL STATE & MEMORY ---
+        // --- GLOBAL STATE ---
         let chatMemory = [];
         let currentSessionId = Date.now().toString();
         let allSessions = JSON.parse(localStorage.getItem('cw_sessions')) || {};
+        let isWebSearchActive = false; 
+        let pendingImageBase64 = null; // IMAGE HOLDER
 
-        window.onload = () => {
-            renderSidebar();
-        };
+        window.onload = () => renderSidebar();
 
-        // --- NEW CHAT LOGIC ---
+        // --- SIDEBAR TOGGLE ---
+        function toggleSidebar() {
+            document.getElementById('appSidebar').classList.toggle('hidden');
+        }
+
+        // --- NEW CHAT & SIDEBAR LOGIC ---
         function startNewChat() {
             chatMemory = [];
             currentSessionId = Date.now().toString();
-            
             const chatHistoryDiv = document.getElementById('chatHistory');
             chatHistoryDiv.innerHTML = `
                 <div id="welcomeState" style="text-align: center; margin-top: 10vh; opacity: 0.6; animation: fadeIn 0.5s ease-out;">
                     <i class="fa-solid fa-terminal" style="font-size: 40px; margin-bottom: 20px; color: var(--ai-blue);"></i>
                     <h2 style="font-weight: 400; font-size: 20px;">What are we building today?</h2>
-                </div>
-            `;
+                </div>`;
             document.querySelectorAll('#todayHistory li').forEach(li => li.classList.remove('active'));
         }
-
         document.getElementById('newChatBtn').addEventListener('click', startNewChat);
-        document.addEventListener('keydown', (e) => {
-            if (e.ctrlKey && e.key.toLowerCase() === 'n') {
-                e.preventDefault();
-                startNewChat();
-            }
-        });
 
-        // --- LOCAL STORAGE LOGIC ---
         function saveSessionToLocal(userText) {
             let title = chatMemory[0].content.substring(0, 22) + "...";
-            allSessions[currentSessionId] = {
-                title: title,
-                memory: chatMemory,
-                timestamp: new Date().getTime()
-            };
+            allSessions[currentSessionId] = { title: title, memory: chatMemory, timestamp: new Date().getTime() };
             localStorage.setItem('cw_sessions', JSON.stringify(allSessions));
             renderSidebar();
         }
 
-        // --- SIDEBAR RENDER, LOAD & DELETE LOGIC ---
         function renderSidebar() {
             const todayList = document.getElementById('todayHistory');
             todayList.innerHTML = ''; 
-            
             Object.keys(allSessions).reverse().forEach(sessionId => {
                 const session = allSessions[sessionId];
                 const isActive = sessionId === currentSessionId ? 'active' : '';
-                
-                // Naya layout with Click to Load & Delete Icon
                 todayList.insertAdjacentHTML('beforeend', `
                     <li class="${isActive}" onclick="loadSession('${sessionId}')">
                         <span style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                             <i class="fa-regular fa-message"></i> ${session.title}
                         </span>
                         <i class="fa-solid fa-trash delete-icon" onclick="deleteSession('${sessionId}', event)" title="Delete Chat"></i>
-                    </li>
-                `);
+                    </li>`);
             });
         }
 
-        // Chat ko load karne ka function
         function loadSession(sessionId) {
             currentSessionId = sessionId;
             chatMemory = allSessions[sessionId].memory || [];
-            
             const chatHistoryDiv = document.getElementById('chatHistory');
-            chatHistoryDiv.innerHTML = ''; // Screen saaf karo
-            
+            chatHistoryDiv.innerHTML = ''; 
             const welcomeState = document.getElementById('welcomeState');
             if(welcomeState) welcomeState.style.display = 'none';
 
-            // Purani history print karo
             chatMemory.forEach(msg => {
                 if (msg.role === "user") {
                     chatHistoryDiv.insertAdjacentHTML('beforeend', `<div class="message-row user-row"><div class="user-msg">${msg.content.replace(/\n/g, '<br>')}</div></div>`);
@@ -268,30 +274,22 @@
                     chatHistoryDiv.insertAdjacentHTML('beforeend', `<div class="message-row ai-row"><div class="ai-avatar"><i class="fa-solid fa-code"></i></div><div class="ai-msg">${formattedAnswer}</div></div>`);
                 }
             });
-
-            // Colors update karo
             document.querySelectorAll('pre code').forEach((block) => hljs.highlightElement(block));
             chatHistoryDiv.scrollTop = chatHistoryDiv.scrollHeight;
-            renderSidebar(); // Active tab update karne ke liye
+            renderSidebar(); 
         }
 
-        // Chat delete karne ka function
         function deleteSession(sessionId, event) {
-            event.stopPropagation(); // Delete dabane se chat load na ho jaye
-            
+            event.stopPropagation(); 
             if (confirm("Are you sure you want to delete this chat?")) {
                 delete allSessions[sessionId];
                 localStorage.setItem('cw_sessions', JSON.stringify(allSessions));
-                
-                if (currentSessionId === sessionId) {
-                    startNewChat(); // Agar active chat delete ki toh new chat khol do
-                } else {
-                    renderSidebar();
-                }
+                if (currentSessionId === sessionId) startNewChat();
+                else renderSidebar();
             }
         }
 
-        // --- UI INTERACTION LOGIC ---
+        // --- UI UTILS & EDIT MESSAGE ---
         function autoResize(textarea) {
             textarea.style.height = 'auto';
             textarea.style.height = (textarea.scrollHeight) + 'px';
@@ -305,105 +303,164 @@
             }
         }
 
-        document.querySelectorAll('.toggle-badge').forEach(badge => {
-            badge.addEventListener('click', function() {
-                this.classList.toggle('active-reasoning');
-                if(this.classList.contains('active-reasoning')){
-                    this.style.color = "var(--gold-accent)";
-                    this.style.borderColor = "rgba(212, 175, 55, 0.3)";
-                    this.style.background = "rgba(212, 175, 55, 0.1)";
-                } else {
-                    this.style.color = "var(--text-muted)";
-                    this.style.borderColor = "rgba(255,255,255,0.1)";
-                    this.style.background = "rgba(255,255,255,0.05)";
-                }
-            });
-        });
+        function editMessage(base64Text) {
+            // Base64 decode to safely handle quotes and newlines
+            const text = decodeURIComponent(escape(atob(base64Text)));
+            const input = document.getElementById('userInput');
+            input.value = text;
+            autoResize(input);
+            input.focus();
+        }
 
-        // --- MAIN API LOGIC ---
+        // --- IMAGE HOLDER LOGIC ---
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = function () {
+                pendingImageBase64 = reader.result.split(',')[1]; 
+                document.getElementById('imagePreview').src = reader.result;
+                document.getElementById('imagePreviewContainer').style.display = 'block';
+                document.getElementById('userInput').focus();
+            };
+            event.target.value = ''; 
+        }
+
+        function removeImagePreview() {
+            pendingImageBase64 = null;
+            document.getElementById('imagePreviewContainer').style.display = 'none';
+            document.getElementById('imagePreview').src = '';
+        }
+
+        // --- MAIN SEND LOGIC (Unified Text & Image) ---
         async function sendMessage() {
             const input = document.getElementById('userInput');
             const text = input.value.trim();
-            if (!text) return;
+            
+            // Allow if text OR image exists
+            if (!text && !pendingImageBase64) return;
             
             const chatHistoryDiv = document.getElementById('chatHistory');
             const welcomeState = document.getElementById('welcomeState');
             if(welcomeState) welcomeState.style.display = 'none';
             
-            const userHtml = `<div class="message-row user-row"><div class="user-msg">${text.replace(/\n/g, '<br>')}</div></div>`;
+            let userHtml = `<div class="message-row user-row"><div class="user-msg" style="position: relative;">`;
+            if (pendingImageBase64) {
+                userHtml += `<img src="data:image/jpeg;base64,${pendingImageBase64}" style="max-height: 100px; border-radius: 8px; margin-bottom: 8px; display: block;">`;
+            }
+            if (text) {
+                userHtml += `<span>${text.replace(/\n/g, '<br>')}</span>`;
+            }
+            
+            // Safe Edit Button
+            const safeText = btoa(unescape(encodeURIComponent(text)));
+            userHtml += `<i class="fa-solid fa-pen edit-icon" onclick="editMessage('${safeText}')" title="Edit Message"></i>`;
+            userHtml += `</div></div>`;
+            
             chatHistoryDiv.insertAdjacentHTML('beforeend', userHtml);
+            
+            const promptToSend = text || "Create a pixel-perfect HTML/CSS code for this UI design. Do not explain, just give the code.";
+            const imageToSend = pendingImageBase64;
             
             input.value = '';
             input.style.height = 'auto';
+            removeImagePreview(); // Clear preview box
             chatHistoryDiv.scrollTop = chatHistoryDiv.scrollHeight;
 
             const loadingId = 'loading-' + Date.now();
-            const loadingHtml = `<div class="message-row ai-row" id="${loadingId}"><div class="ai-avatar"><i class="fa-solid fa-bolt fa-fade"></i></div><div class="ai-msg" style="opacity: 0.5; margin-top: 5px;">Analyzing codebase...</div></div>`;
-            chatHistoryDiv.insertAdjacentHTML('beforeend', loadingHtml);
+            const loadingText = imageToSend ? "Vision Model Analyzing Pixels..." : (isWebSearchActive ? "Searching the web and analyzing..." : "Analyzing codebase...");
+            const loadingIcon = imageToSend ? "fa-eye fa-beat" : "fa-bolt fa-fade";
+            
+            chatHistoryDiv.insertAdjacentHTML('beforeend', `<div class="message-row ai-row" id="${loadingId}"><div class="ai-avatar"><i class="fa-solid ${loadingIcon}"></i></div><div class="ai-msg" style="opacity: 0.5; margin-top: 5px;">${loadingText}</div></div>`);
             chatHistoryDiv.scrollTop = chatHistoryDiv.scrollHeight;
 
             try {
-                // IMPORTANT: Ensure your FastAPI is running at this address!
-                const response = await fetch('http://127.0.0.1:8000/api/ask_code', {
+                let endpoint = imageToSend ? 'http://127.0.0.1:8000/api/vision_code' : 'http://127.0.0.1:8000/api/ask_code';
+                let payload = imageToSend ? {
+                    session_id: currentSessionId,
+                    image_base64: imageToSend,
+                    prompt: promptToSend
+                } : { 
+                    session_id: currentSessionId,
+                    question: promptToSend, 
+                    history: chatMemory,
+                    web_search: isWebSearchActive 
+                };
+
+                const response = await fetch(endpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ 
-                    session_id: currentSessionId, // <-- Yeh humne DB ke liye naya add kiya hai
-                    question: text, 
-                    history: chatMemory 
-                    })
+                    body: JSON.stringify(payload)
                 });
                 
                 const data = await response.json();
                 document.getElementById(loadingId).remove(); 
                 
                 if (data.status === 'success') {
-                    chatMemory.push({ role: "user", content: text });
+                    chatMemory.push({ role: "user", content: imageToSend ? "[Uploaded Image] " + promptToSend : promptToSend });
                     chatMemory.push({ role: "assistant", content: data.answer });
-                    saveSessionToLocal(text);
+                    saveSessionToLocal(promptToSend);
 
                     let formattedAnswer = formatAIResponse(data.answer);
-                    const aiHtml = `<div class="message-row ai-row"><div class="ai-avatar"><i class="fa-solid fa-code"></i></div><div class="ai-msg">${formattedAnswer}</div></div>`;
-                    chatHistoryDiv.insertAdjacentHTML('beforeend', aiHtml);
-                    document.querySelectorAll('pre code').forEach((block) => {
-                        hljs.highlightElement(block);
-                    });
+                    chatHistoryDiv.insertAdjacentHTML('beforeend', `<div class="message-row ai-row"><div class="ai-avatar"><i class="fa-solid fa-code"></i></div><div class="ai-msg">${formattedAnswer}</div></div>`);
+                    document.querySelectorAll('pre code').forEach((block) => hljs.highlightElement(block));
                 } else {
                     chatHistoryDiv.insertAdjacentHTML('beforeend', `<div class="message-row ai-row"><div class="ai-msg" style="color:#ff4444;">Error: ${data.message}</div></div>`);
                 }
             } catch (error) {
                 document.getElementById(loadingId).remove();
-                chatHistoryDiv.insertAdjacentHTML('beforeend', `<div class="message-row ai-row"><div class="ai-msg" style="color:#ff4444; border: 1px solid rgba(255,0,0,0.2); padding: 10px; border-radius: 8px;">Backend Connection Offline. Run 'uvicorn app.main:app --reload'</div></div>`);
+                chatHistoryDiv.insertAdjacentHTML('beforeend', `<div class="message-row ai-row"><div class="ai-msg" style="color:#ff4444; border: 1px solid rgba(255,0,0,0.2); padding: 10px; border-radius: 8px;">Backend Connection Offline.</div></div>`);
             }
-            
             chatHistoryDiv.scrollTop = chatHistoryDiv.scrollHeight;
         }
 
-        // --- FORMATTER & COPY ACTIONS ---
+        // --- WEB SEARCH TOGGLE ---
+        function toggleWebSearch() {
+            isWebSearchActive = !isWebSearchActive;
+            const globe = document.getElementById('globeIcon');
+            if (isWebSearchActive) {
+                globe.style.color = "var(--ai-blue)";
+                globe.style.textShadow = "0 0 10px var(--ai-blue-glow)";
+            } else {
+                globe.style.color = "var(--text-muted)";
+                globe.style.textShadow = "none";
+            }
+        }
+
+        // --- FORMATTER & CODE COPY ---
         function formatAIResponse(text) {
-            const codeRegex = /```(\w*)\n([\s\S]*?)```/g;
-            
-            let formatted = text.replace(codeRegex, function(match, lang, code) {
-                let cleanCode = code.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-                return `
-                <div class="code-container">
-                    <div class="code-header">
-                        <div class="code-header-left">
-                            <i class="fa-brands fa-python" style="color: var(--ai-blue);"></i>
-                            <span class="lang-badge">${lang || 'plaintext'}</span>
+            let parts = text.split(/```/);
+            let formatted = "";
+            for (let i = 0; i < parts.length; i++) {
+                if (i % 2 === 0) {
+                    let prose = parts[i];
+                    prose = prose.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                    prose = prose.replace(/\n/g, '<br>'); 
+                    formatted += prose;
+                } else {
+                    let codePart = parts[i];
+                    let firstNewline = codePart.indexOf('\n');
+                    let lang = codePart.substring(0, firstNewline).trim();
+                    let code = codePart.substring(firstNewline + 1);
+                    let cleanCode = code.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                    
+                    formatted += `
+                    <div class="code-container">
+                        <div class="code-header">
+                            <div class="code-header-left">
+                                <i class="fa-solid fa-code" style="color: var(--ai-blue);"></i>
+                                <span class="lang-badge">${lang || 'code'}</span>
+                            </div>
+                            <div class="code-actions">
+                                <button onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
+                            </div>
                         </div>
-                        <div class="code-actions" style="display: flex;">
-                            <button onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> Copy</button>
-                        </div>
-                    </div>
-                    <pre style="margin: 0;"><code class="code-content language-${lang}">${cleanCode}</code></pre>
-                </div>`;
-            });
-
-            // Clean up bold tags and new lines
-            formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-            formatted = formatted.replace(/\n/g, '<br>');
+                        <pre style="margin: 0; overflow-x: auto;"><code class="code-content language-${lang}">${cleanCode}</code></pre>
+                    </div>`;
+                }
+            }
             return formatted;
         }
 
@@ -419,6 +476,56 @@
                     buttonElement.style.color = '';
                 }, 2000);
             });
+        }
+
+        // --- FILE UPLOAD (TEXT/CODE) ---
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const chatHistoryDiv = document.getElementById('chatHistory');
+            const inputField = document.getElementById('userInput');
+            chatHistoryDiv.insertAdjacentHTML('beforeend', `<div class="message-row user-row"><div class="user-msg" style="color: var(--ai-blue);"><i class="fa-solid fa-spinner fa-spin"></i> Reading ${file.name}...</div></div>`);
+            chatHistoryDiv.scrollTop = chatHistoryDiv.scrollHeight;
+            const formData = new FormData();
+            formData.append("file", file);
+            try {
+                const response = await fetch('[http://127.0.0.1:8000/api/upload_file](http://127.0.0.1:8000/api/upload_file)', { method: 'POST', body: formData });
+                const data = await response.json();
+                chatHistoryDiv.lastElementChild.remove();
+                if (data.status === 'success') {
+                    inputField.value += data.content + "\n\nAnalyze this file and ";
+                    autoResize(inputField);
+                    inputField.focus();
+                } else alert(data.message);
+            } catch (error) {
+                chatHistoryDiv.lastElementChild.remove();
+                alert("File upload failed.");
+            }
+            event.target.value = ''; 
+        }
+
+        // --- VOICE COMMAND LOGIC ---
+        function startVoiceRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) return alert("Browser does not support Voice Recognition.");
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'en-US'; 
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+            const inputField = document.getElementById('userInput');
+            const chatHistoryDiv = document.getElementById('chatHistory');
+            const loadingId = 'voice-status-' + Date.now();
+            chatHistoryDiv.insertAdjacentHTML('beforeend', `<div class="message-row user-row" id="${loadingId}"><div class="user-msg" style="color: var(--ai-blue);"><i class="fa-solid fa-microphone fa-beat-fade"></i> Listening... Please speak now.</div></div>`);
+            chatHistoryDiv.scrollTop = chatHistoryDiv.scrollHeight;
+            recognition.start();
+            recognition.onresult = function(event) {
+                document.getElementById(loadingId).remove();
+                inputField.value += event.results[0][0].transcript + " ";
+                autoResize(inputField);
+                inputField.focus();
+            };
+            recognition.onspeechend = () => recognition.stop();
+            recognition.onerror = (event) => { document.getElementById(loadingId).remove(); alert("Voice error: " + event.error); };
         }
     </script>
 </body>
