@@ -4,20 +4,14 @@
 ### *Private AI Coding Assistant for Developers*
 
 <p>
-  <strong>Fast • Private • Context-Aware • Built for Productivity</strong>
+  <strong>Fast • Private • Context-Aware • Vision-Enabled</strong>
 </p>
 
-![Status](https://img.shields.io/badge/Status-Active%20Development-orange?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-MVP%20Completed-success?style=for-the-badge)
 ![Python](https://img.shields.io/badge/Python-3.x-blue?style=for-the-badge)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge)
-![Llama3](https://img.shields.io/badge/Llama--3-Powered-purple?style=for-the-badge)
+![Llama3](https://img.shields.io/badge/Llama--3--Powered-purple?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
-
----
-
-### 🚧 Work In Progress
-
-*Code Whisperer is currently under active development. Features and architecture are continuously evolving.*
 
 </div>
 
@@ -27,108 +21,41 @@
 
 **Code Whisperer** is a locally hosted, privacy-first AI coding assistant built to provide a personalized alternative to commercial tools like **GitHub Copilot** and **Cursor AI**.
 
-Powered by **Llama-3**, **FastAPI**, and **ChromaDB**, it leverages a custom **Retrieval-Augmented Generation (RAG)** architecture to understand your codebase and deliver accurate, structured, and context-aware responses.
-
-Unlike cloud-based assistants, Code Whisperer prioritizes:
-
-- 🔒 Complete privacy
-- ⚡ High-speed performance
-- 🧠 Persistent memory
-- 🎯 Context-aware code generation
-- 🎨 Beautiful developer experience
+Powered by **Llama-3**, **FastAPI**, and **ChromaDB**, it leverages a custom **Retrieval-Augmented Generation (RAG)** architecture to understand your codebase, browse the web, and analyze UI screenshots to deliver highly accurate, structured, and context-aware responses.
 
 ---
 
-# ✨ Features
+# ✨ Core Features
+
+## 👁️ Vision Agent (Image-to-Code)
+Upload any UI screenshot or design mock-up, and the integrated `Llama-3.2-90B-Vision` model will instantly generate pixel-perfect, production-ready HTML and CSS.
+
+## 🌐 Deep Web Search
+Seamlessly integrated with DuckDuckGo. When toggled, the AI breaks its knowledge cutoff to fetch the latest documentation, frameworks, and real-time coding solutions directly from the internet.
+
+## 🎙️ Hands-Free Voice Prompting
+Native Web Speech API integration allows for frictionless, hands-free coding commands. Just speak, and the assistant types and executes.
+
+## 📂 Code Analysis Pipeline
+Directly attach `.py`, `.js`, `.html`, or `.css` files. The engine reads the context dynamically without choking the system memory, allowing for instant debugging.
 
 ## 🧠 Intelligent RAG Engine
+Custom pipeline that embeds and retrieves relevant local code snippets to provide highly contextual answers based on your existing architecture.
 
-Custom Retrieval-Augmented Generation pipeline that embeds and retrieves relevant code snippets to provide highly contextual answers.
-
-- Semantic search
-- Context-aware responses
-- Better accuracy on your own codebase
-
----
-
-## ⚡ High-Performance Backend
-
-Built with **FastAPI** and asynchronous architecture for fast and scalable inference.
-
-- Async APIs
-- Optimized response times
-- Modular architecture
-
----
-
-## 💾 Persistent Memory
-
-Session management and chat history powered by **SQLite** and **SQLAlchemy**.
-
-- Long-term conversations
-- Persistent context
-- Lightweight local database
-
----
+## 💾 Persistent Memory & Edit States
+Session management powered by **SQLite** and **SQLAlchemy**. Features Gemini-style message editing, chat history persistence, and a collapsible sidebar for maximum workspace focus.
 
 ## 🎨 Premium Developer Interface
-
-Modern glassmorphism-inspired UI with an Obsidian Black theme and AI Blue accents.
-
-- Dark luxury aesthetics
-- Responsive layout
-- Smooth user experience
-
----
-
-## 💻 Smart Code Formatting
-
-Automatic syntax highlighting and formatting for multiple programming languages.
-
-Supports:
-
-- Python
-- HTML
-- CSS
-- JavaScript
-
----
-
-## 🔒 Privacy First
-
-Your code stays on your machine.
-
-✅ No telemetry  
-✅ No code harvesting  
-✅ No cloud dependency  
-✅ Fully local workflow
+Modern glassmorphism-inspired UI with an Obsidian Black theme, AI Blue accents, and dynamic UI elements like message holding states and syntax highlighting.
 
 ---
 
 # 🛠️ Technology Stack
 
-## Backend
-
-- Python
-- FastAPI
-- SQLAlchemy
-- SQLite
-
-## AI & Machine Learning
-
-- LangChain
-- HuggingFace Embeddings
-- Groq API
-- Llama-3
-- ChromaDB
-
-## Frontend
-
-- HTML5
-- CSS3
-- JavaScript
-- Fetch API
-- LocalStorage
+* **Backend:** Python, FastAPI, SQLAlchemy, SQLite
+* **AI & Machine Learning:** LangChain, Groq API (Llama-3 8B & Llama-3.2 90B Vision), ChromaDB, HuggingFace Embeddings
+* **Tools:** DuckDuckGo Search API
+* **Frontend:** HTML5, CSS3, JavaScript, Web Speech API
 
 ---
 
@@ -136,136 +63,44 @@ Your code stays on your machine.
 
 ```text
                 ┌────────────────────┐
-                │     User Prompt     │
+                │     User Prompt    │
+                │ (Text/Voice/Image) │
                 └─────────┬──────────┘
                           │
                           ▼
                 ┌────────────────────┐
-                │      FastAPI API    │
+                │      FastAPI       │
                 └─────────┬──────────┘
                           │
+         ┌────────────────┼────────────────┐
+         ▼                ▼                ▼
+┌────────────────┐ ┌──────────────┐ ┌──────────────┐
+│  RAG Pipeline  │ │ Vision Agent │ │ Web Search   │
+│   (ChromaDB)   │ │ (Llama-90B)  │ │(DuckDuckGo)  │
+└─────────┬──────┘ └──────┬───────┘ └──────┬───────┘
+          │               │                │
+          └───────────────┼────────────────┘
                           ▼
                 ┌────────────────────┐
-                │   RAG Pipeline      │
-                │  (LangChain)        │
+                │ Context Aggregator │
                 └─────────┬──────────┘
-                          │
-          ┌───────────────┴────────────────┐
-          ▼                                ▼
-┌─────────────────┐              ┌─────────────────┐
-│   ChromaDB      │              │ Session Memory  │
-│ Vector Database │              │ SQLite Database │
-└─────────────────┘              └─────────────────┘
-          │
-          ▼
-┌─────────────────────────┐
-│ Llama-3 via Groq API    │
-└─────────────────────────┘
-          │
-          ▼
-┌─────────────────────────┐
-│ Context-Aware Response  │
-└─────────────────────────┘
-```
+                          ▼
+                ┌────────────────────┐
+                │ Llama-3 Generation │
+                └─────────┬──────────┘
+                          ▼
+                ┌────────────────────┐
+                │ Dark Luxury UI     │
+                └────────────────────┘
 
----
 
-# 🚀 Roadmap
 
-## Upcoming Features
+🚀 Next Up (V2 Roadmap)
+[ ] Dynamic RAG Auto-Save: Automatically embed newly generated functions back into the ChromaDB memory.
 
-### 📂 File Upload Pipeline
-- Drag-and-drop support
-- `.py`, `.html`, `.css`, `.js` analysis
-- Dynamic indexing
+[ ] Multi-Agent Orchestration: Specialized backend and frontend agents collaborating on complex tasks.
 
-### 👁 Vision Agent
-- Upload UI screenshots
-- Convert designs into frontend code
-- Image understanding capabilities
+🌌 Code Whisperer
+Architected for developers. Built for privacy. Designed for productivity.
 
-### 🎙 Voice Prompting
-- Whisper AI integration
-- Hands-free coding
-- Speech-to-code workflows
-
-### 🌐 Deep Web Search
-- LangChain agents
-- Real-time documentation retrieval
-- Up-to-date coding references
-
-### 🧩 Multi-Agent Architecture
-- Specialized coding agents
-- Task delegation
-- Improved reasoning
-
-### 📝 Project Memory System
-- Long-term knowledge
-- Context persistence
-- Personalized development assistant
-
----
-
-# 📸 Preview
-
-> UI screenshots and demos will be added soon.
-
----
-
-# 🎯 Project Goals
-
-Code Whisperer aims to become:
-
-- A **private AI development companion**
-- A **context-aware coding assistant**
-- A **beautiful and productive developer workspace**
-- A **fully customizable alternative to cloud AI tools**
-
----
-
-# 🔮 Future Vision
-
-Code Whisperer is being designed as more than just a chatbot.
-
-The long-term vision is to build a **personal AI software engineer** capable of:
-
-- Understanding entire repositories
-- Remembering project context
-- Assisting with debugging
-- Generating production-ready code
-- Analyzing screenshots and interfaces
-- Searching documentation automatically
-- Becoming an intelligent coding partner
-
----
-
-# 🤝 Contributing
-
-Contributions, ideas, and feedback are welcome.
-
-If you'd like to improve Code Whisperer:
-
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Open a pull request
-
----
-
-# ⭐ Support
-
-If you find this project interesting, consider giving it a ⭐ on GitHub.
-
-It helps support development and motivates future improvements.
-
----
-
-<div align="center">
-
-## 🌌 Code Whisperer
-
-### *Architected for developers. Built for privacy. Designed for productivity.*
-
-**Made with ❤️ and Python**
-
-</div>
+Designed & Engineered by Muhammad Zeeshan
